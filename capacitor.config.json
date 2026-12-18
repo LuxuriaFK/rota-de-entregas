@@ -1,0 +1,12 @@
+{
+  "appId": "br.com.driveentregas",
+  "appName": "DRIVE ENTREGAS BR",
+  "webDir": "www",
+  "server": {
+    "url": "https://rotadeentregas-neon.vercel.app",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
