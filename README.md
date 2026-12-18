@@ -196,3 +196,23 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+## DRIVE ENTREGAS BR
+
+Aplicativo de simulacao de carreira de entregador, com interface responsiva para web e Android.
+
+### Recursos atuais
+- Cadastro, login e recuperacao de senha com Supabase Auth.
+- Perfil de jogador e CNH ficticia do jogo.
+- Carteira virtual e extrato de ganhos.
+- Ofertas de entregas simuladas em Itabuna, com aceite, coleta e finalizacao.
+- Motocicleta inicial, indicadores de combustivel e conservacao.
+- GPS do dispositivo e abertura da rota no Google Maps.
+- PWA instalavel e tela de contingencia offline.
+
+### Regras do simulador
+Enderecos, entregas, documentos e saldo sao ficticios e nao representam transacoes reais. A navegacao externa usa o Google Maps. O jogo precisa de internet para autenticar e sincronizar os dados com Supabase.
+
+### Android
+O wrapper Capacitor esta configurado em `capacitor.config.json`. O workflow `.github/workflows/android-apk.yml` gera o APK de depuracao e o publica como artefato do GitHub Actions quando executado na branch principal.
