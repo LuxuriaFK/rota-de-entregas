@@ -1,42 +1,63 @@
-name: Build Android APK
+name: Android APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - feat/native-android-game-and-secure-delivery
+
 permissions:
   contents: read
+
 jobs:
-  build:
+  build-apk:
+    name: Build local Android game APK
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Install isolated Capacitor tooling
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build static game shell
+        run: bun run build
+
+      - name: Verify local app entrypoint
         run: |
-          mkdir -p /tmp/capacitor-tooling
-          cd /tmp/capacitor-tooling
-          npm init -y
-          npm install --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-          ln -s /tmp/capacitor-tooling/node_modules "$GITHUB_WORKSPACE/node_modules"
-      - name: Prepare remote app shell
+          test -s .output/public/index.html || (echo "Missing .output/public/index.html. APK will not be built from a remote website." && find .output -maxdepth 4 -type f -name '*.html' -print && exit 1)
+
+      - name: Generate native Android project
+        run: bunx cap add android
+
+      - name: Bundle local game assets
+        run: bunx cap sync android
+
+      - name: Assemble installable APK
         run: |
-          mkdir -p www
-          printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>DRIVE ENTREGAS BR</body></html>' > www/index.html
-      - name: Generate Android wrapper
-        run: /tmp/capacitor-tooling/node_modules/.bin/cap add android
-      - name: Sync Android project
-        run: /tmp/capacitor-tooling/node_modules/.bin/cap sync android
-      - name: Build debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: drive-entregas-br-apk
+          name: drive-entregas-br-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
