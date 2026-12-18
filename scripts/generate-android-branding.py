@@ -31,3 +31,21 @@ else:
     content = content.replace('</resources>', '    <string name="app_name">DRIVE ENTREGAS BR</string>\n</resources>')
 values.write_text(content, encoding="utf-8")
 print("DRIVE ENTREGAS BR SVG launcher icon generated for all Android densities.")
+
+# Android 8+ uses adaptive-icon XML resources in mipmap-anydpi-v26.
+# The generated Capacitor defaults otherwise take precedence over the PNG launcher icons.
+drawable = ROOT / "drawable-nodpi"
+drawable.mkdir(parents=True, exist_ok=True)
+brand_png = cairosvg.svg2png(bytestring=svg, output_width=512, output_height=512)
+Image.open(io.BytesIO(brand_png)).convert("RGBA").save(drawable / "drive_entregas_br_icon.png", optimize=True)
+
+adaptive = ROOT / "mipmap-anydpi-v26"
+adaptive.mkdir(parents=True, exist_ok=True)
+adaptive_xml = '''<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/black" />
+    <foreground android:drawable="@drawable/drive_entregas_br_icon" />
+</adaptive-icon>
+'''
+(adaptive / "ic_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
+(adaptive / "ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
