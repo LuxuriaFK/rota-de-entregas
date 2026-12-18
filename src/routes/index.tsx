@@ -207,7 +207,7 @@ function ThreeDeliveryWorld({onArrive}:{onArrive:()=>void}){
  const mountRef=useRef<HTMLDivElement|null>(null);
  useEffect(()=>{
   const mount=mountRef.current;if(!mount)return;
-  let frame=0,disposed=false,arrivedSent=false;
+  let rafId=0,disposed=false,arrivedSent=false;
   const scene=new THREE.Scene();scene.background=new THREE.Color("#142d3c");scene.fog=new THREE.Fog("#142d3c",18,42);
   const camera=new THREE.PerspectiveCamera(48,mount.clientWidth/Math.max(mount.clientHeight,1),.1,100);
   camera.position.set(0,14,20);camera.lookAt(0,0,0);
@@ -224,7 +224,7 @@ function ThreeDeliveryWorld({onArrive}:{onArrive:()=>void}){
   const home=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.7,2.1),new THREE.MeshStandardMaterial({color:"#e2d7c2"}));base.position.y=.85;base.castShadow=true;home.add(base);const roof=new THREE.Mesh(new THREE.ConeGeometry(1.95,.9,4),new THREE.MeshStandardMaterial({color:"#8a5141"}));roof.position.y=2.05;roof.rotation.y=Math.PI/4;roof.castShadow=true;home.add(roof);home.position.set(5.6,0,-8.4);scene.add(home);
   const bike=new THREE.Group();const tireMat=new THREE.MeshStandardMaterial({color:"#10151b",roughness:.9});const rimMat=new THREE.MeshStandardMaterial({color:"#b7c1c8",metalness:.65,roughness:.35});
   for(const z of [-.8,.8]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(.38,.11,10,24),tireMat);wheel.rotation.y=Math.PI/2;wheel.position.set(0,.42,z);wheel.castShadow=true;bike.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.16,16),rimMat);hub.rotation.z=Math.PI/2;hub.position.set(0,.42,z);bike.add(hub);}
-  const frame=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,1.25),new THREE.MeshStandardMaterial({color:"#9bdc38",metalness:.35,roughness:.4}));frame.position.y=.82;frame.castShadow=true;bike.add(frame);
+  const frameMesh=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,1.25),new THREE.MeshStandardMaterial({color:"#9bdc38",metalness:.35,roughness:.4}));frameMesh.position.y=.82;frameMesh.castShadow=true;bike.add(frameMesh);
   const tank=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),new THREE.MeshStandardMaterial({color:"#9bdc38",metalness:.35,roughness:.35}));tank.scale.set(.8,.65,1);tank.position.set(0,1.02,-.12);bike.add(tank);
   const seat=new THREE.Mesh(new THREE.BoxGeometry(.48,.14,.62),new THREE.MeshStandardMaterial({color:"#161c22"}));seat.position.set(0,1.15,.55);bike.add(seat);
   const riderBody=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.52,4,8),new THREE.MeshStandardMaterial({color:"#1c7c59"}));riderBody.position.set(0,1.55,.15);riderBody.rotation.x=-.25;bike.add(riderBody);
@@ -233,9 +233,9 @@ function ThreeDeliveryWorld({onArrive}:{onArrive:()=>void}){
   const start=performance.now(),duration=8200;
   const resize=()=>{if(!mount||disposed)return;camera.aspect=mount.clientWidth/Math.max(mount.clientHeight,1);camera.updateProjectionMatrix();renderer.setSize(mount.clientWidth,mount.clientHeight);};
   const observer=new ResizeObserver(resize);observer.observe(mount);
-  const animate=(now:number)=>{if(disposed)return;const t=Math.min((now-start)/duration,1);const p=curve.getPointAt(t);bike.position.copy(p);const tangent=curve.getTangentAt(t);bike.rotation.y=Math.atan2(tangent.x,tangent.z);bike.position.y=.08+Math.sin(now/110)*.018;renderer.render(scene,camera);if(t>=1&&!arrivedSent){arrivedSent=true;onArrive();}frame=requestAnimationFrame(animate);};
-  frame=requestAnimationFrame(animate);
-  return()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};
+  const animate=(now:number)=>{if(disposed)return;const t=Math.min((now-start)/duration,1);const p=curve.getPointAt(t);bike.position.copy(p);const tangent=curve.getTangentAt(t);bike.rotation.y=Math.atan2(tangent.x,tangent.z);bike.position.y=.08+Math.sin(now/110)*.018;renderer.render(scene,camera);if(t>=1&&!arrivedSent){arrivedSent=true;onArrive();}rafId=requestAnimationFrame(animate);};
+  rafId=requestAnimationFrame(animate);
+  return()=>{disposed=true;cancelAnimationFrame(rafId);observer.disconnect();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};
  },[]);
  return <div ref={mountRef} className="absolute inset-0 h-full w-full"/>;
 }
