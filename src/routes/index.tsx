@@ -45,7 +45,8 @@ function HomePage(){
  const [name,setName]=useState(""),[age,setAge]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState("");
  const [visible,setVisible]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
  const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true),[tab,setTab]=useState("home");
- const [activeCategory,setActiveCategory]=useState("home"),[categoryMenuOpen,setCategoryMenuOpen]=useState(false);\n const [activePlatform,setActivePlatform]=useState<"ifood_entrega"|"99entrega">("ifood_entrega"),[isOnline,setIsOnline]=useState(false),[incomingOffer,setIncomingOffer]=useState<any>(null),[nextOfferLabel,setNextOfferLabel]=useState("Fique online para receber ofertas.");
+ const [activeCategory,setActiveCategory]=useState("home"),[categoryMenuOpen,setCategoryMenuOpen]=useState(false);
+ const [activePlatform,setActivePlatform]=useState<"ifood_entrega"|"99entrega">("ifood_entrega"),[isOnline,setIsOnline]=useState(false),[incomingOffer,setIncomingOffer]=useState<any>(null),[nextOfferLabel,setNextOfferLabel]=useState("Fique online para receber ofertas.");
  const [profile,setProfile]=useState<any>(null),[wallet,setWallet]=useState<any>(null),[bike,setBike]=useState<any>(null),[deliveries,setDeliveries]=useState<any[]>([]),[ledger,setLedger]=useState<any[]>([]);
  const [gps,setGps]=useState<{lat:number;lng:number}|null>(null),[gpsError,setGpsError]=useState("");
  const [obligations,setObligations]=useState<any[]>([]),[motorcycles,setMotorcycles]=useState<any[]>([]),[insurances,setInsurances]=useState<any[]>([]);
