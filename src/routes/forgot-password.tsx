@@ -1,0 +1,10 @@
+import {createFileRoute,Link} from "@tanstack/react-router";
+import {useState,type FormEvent} from "react";
+import {ArrowLeft,Mail} from "lucide-react";
+import {supabase} from "@/integrations/supabase/client";
+export const Route=createFileRoute("/forgot-password")({component:ForgotPasswordPage});
+function ForgotPasswordPage(){
+ const [email,setEmail]=useState(""),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),[error,setError]=useState("");
+ async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");try{const {error:e}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin+"/reset-password"});if(e)throw e;setSent(true);}catch(e){setError(e instanceof Error?e.message:"Nao foi possivel enviar o e-mail.");}finally{setBusy(false);}}
+ return <main className="flex min-h-screen items-center justify-center bg-[#080e18] px-4 text-white"><section className="w-full max-w-md rounded-3xl border border-white/10 bg-[#101a28] p-8"><Link to="/" className="mb-8 inline-flex items-center gap-2 text-sm text-slate-400"><ArrowLeft size={16}/> Voltar ao login</Link><Mail className="mb-4 text-lime-300" size={30}/><h1 className="text-2xl font-black">Recuperar senha</h1><p className="mt-2 text-sm text-slate-400">Informe seu e-mail para receber o link de redefinicao.</p>{sent?<p role="status" className="mt-6 rounded-xl bg-lime-300/10 p-4 text-sm text-lime-200">Se o e-mail estiver cadastrado, voce recebera as instrucoes.</p>:<form onSubmit={submit} className="mt-6 space-y-4"><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com" className="w-full rounded-xl border border-white/10 bg-[#0a1320] px-4 py-3 outline-none"/>{error&&<p role="alert" className="text-sm text-red-300">{error}</p>}<button disabled={busy} className="w-full rounded-xl bg-lime-300 py-3 font-bold text-slate-950 disabled:opacity-50">{busy?"ENVIANDO...":"ENVIAR LINK"}</button></form>}</section></main>;
+}
