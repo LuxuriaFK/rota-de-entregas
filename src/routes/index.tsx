@@ -74,7 +74,7 @@ function HomePage(){
    const closed=activePlatform==="ifood_entrega"?(hour<10||hour>=23):(hour<6||hour>=21);
    const delay=closed?240000+Math.random()*180000:peak?35000+Math.random()*55000:150000+Math.random()*180000;
    setNextOfferLabel(closed?"Fora do horário de operação. Aguarde a próxima faixa.":peak?"Horário de maior movimento: chamadas podem chegar em alguns minutos.":"Movimento tranquilo: chamadas mais espaçadas.");
-   timer=window.setTimeout(()=>{if(stopped)return;const h=new Date().getHours();const allowed=isPeakHour(activePlatform,h);const chance=allowed?.58:.16;if(!closed&&Math.random()<chance){const pool=offers.filter(o=>o.platform===activePlatform);const selected=pool[Math.floor(Math.random()*pool.length)];setIncomingOffer({...selected,arrivedAt:new Date().toISOString()});playOfferTone(activePlatform);}else schedule();},delay);
+   timer=window.setTimeout(()=>{if(stopped)return;const h=new Date().getHours();const allowed=isPeakHour(activePlatform,h);const currentlyClosed=activePlatform==="ifood_entrega"?(h<10||h>=23):(h<6||h>=21);const chance=allowed?0.58:0.16;if(!currentlyClosed&&Math.random()<chance){const pool=offers.filter(o=>o.platform===activePlatform);const selected=pool[Math.floor(Math.random()*pool.length)];setIncomingOffer({...selected,arrivedAt:new Date().toISOString()});playOfferTone(activePlatform);}else schedule();},delay);
   };
   if(!incomingOffer)schedule();
   return()=>{stopped=true;if(timer)window.clearTimeout(timer);};
