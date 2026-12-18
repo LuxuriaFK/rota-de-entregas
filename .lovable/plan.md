@@ -69,7 +69,7 @@ A identidade será própria, sem copiar iFood ou 99: grafite e azul-marinho, ver
 
 - Área separada para o administrador gerenciar lojas fictícias, pedidos, valores, bônus, catálogo de motos, eventos, desafios, regiões de demanda e configurações da simulação.
 - Indicadores de entregas, economia do jogo e atividade recente, além de histórico de alterações administrativas.
-- O primeiro acesso será concedido somente ao e-mail confirmado informado pelo usuário; funções administrativas ficam em uma tabela de permissões separada e são verificadas no servidor.
+- O primeiro acesso será concedido somente à conta verificada `jhon.holister336@gmail.com`; funções administrativas ficam em uma tabela de permissões separada e são verificadas no servidor.
 
 ## Dados de demonstração
 
