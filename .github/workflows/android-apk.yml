@@ -55,6 +55,11 @@ jobs:
       - name: Bundle local game assets
         run: bunx cap sync android
 
+      - name: Generate DRIVE ENTREGAS BR launcher icon
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/generate-android-branding.py
+
       - name: Assemble installable APK
         run: |
           cd android
