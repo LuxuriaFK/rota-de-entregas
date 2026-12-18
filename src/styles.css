@@ -166,3 +166,10 @@
 @keyframes drive-route{0%{left:12%;top:42%;transform:rotate(0)}35%{left:40%;top:25%;transform:rotate(12deg)}70%{left:66%;top:62%;transform:rotate(-8deg)}100%{left:82%;top:67%;transform:rotate(0)}}
 @keyframes map-glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.route-rider,.route-scene:after{animation:none}.document-3d{transition:none}}
+
+/* Moto em perspectiva: trajeto contido na própria cena, sem sair do mapa. */
+.route3d-motorcycle{left:8%;top:42%;transform-style:preserve-3d;animation:route3d-drive 8.2s cubic-bezier(.2,.65,.35,1) forwards;will-change:left,top,transform}
+.route3d-motorcycle.is-arrived{left:76%;top:61%;transform:rotate(8deg) scale(.88);animation:none}
+.route3d-scene{isolation:isolate;transform-style:preserve-3d;background-image:linear-gradient(155deg,#ffffff0a,transparent 48%),radial-gradient(ellipse at 50% 100%,#071018aa,transparent 65%)}
+@keyframes route3d-drive{0%{left:8%;top:42%;transform:rotateY(-18deg) rotateZ(-4deg) scale(.8)}22%{left:25%;top:35%;transform:rotateY(-12deg) rotateZ(7deg) scale(.86)}48%{left:43%;top:53%;transform:rotateY(8deg) rotateZ(-8deg) scale(.92)}72%{left:61%;top:39%;transform:rotateY(-8deg) rotateZ(5deg) scale(.96)}100%{left:76%;top:61%;transform:rotateY(0) rotateZ(8deg) scale(.88)}}
+@media(prefers-reduced-motion:reduce){.route3d-motorcycle{animation:none;left:76%;top:61%}}
