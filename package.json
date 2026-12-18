@@ -76,7 +76,8 @@
     "zod": "^4.6.7",
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "@capacitor/status-bar": "^7.4.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
