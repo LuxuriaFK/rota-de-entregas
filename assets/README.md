@@ -1,0 +1,1 @@
+Identidade visual oficial do DRIVE ENTREGAS BR. O ícone Android é gerado a partir de drive-entregas-br-icon.svg pelo workflow Android.
