@@ -223,7 +223,16 @@ function DeliveryRouteScene({delivery,onComplete,busy}:{delivery:any;onComplete:
    <div className="absolute left-[13%] top-[27%] rounded-lg border border-white/10 bg-slate-950/85 px-2 py-1 text-[9px] text-slate-200 shadow-lg">COLETA CONCLUÍDA ✓</div>
    <div className="absolute right-[5%] bottom-[14%] rounded-lg border border-lime-200/30 bg-lime-300 px-2 py-1 text-[9px] font-black text-slate-950 shadow-xl">CASA DO CLIENTE</div>
    <div className="absolute left-[15%] top-[56%] h-1 w-[70%] rotate-[-15deg] rounded-full bg-lime-300 shadow-[0_0_12px_rgba(190,242,100,.8)]"/>
-   <div className="absolute left-[8%] top-[42%] text-4xl drop-shadow-[0_8px_8px_rgba(0,0,0,.8)]" style={{transform:arrived?"translate3d(48vw,42px,0) rotate(8deg)":"translate3d(0,0,0)",transition:"transform 8.2s cubic-bezier(.2,.65,.35,1)"}}>🏍️</div>
+   <div className="absolute left-[8%] top-[42%] drop-shadow-[0_12px_9px_rgba(0,0,0,.8)]" style={{transform:arrived?"translate3d(48vw,42px,0) rotate(8deg)":"translate3d(0,0,0)",transition:"transform 8.2s cubic-bezier(.2,.65,.35,1)"}}>
+    <div className="relative h-16 w-28" style={{transform:"perspective(300px) rotateY(-18deg) rotateX(8deg)"}}>
+     <div className="absolute bottom-1 left-2 h-7 w-7 rounded-full border-[5px] border-slate-200 bg-slate-950 shadow-lg"/><div className="absolute bottom-1 right-2 h-7 w-7 rounded-full border-[5px] border-slate-200 bg-slate-950 shadow-lg"/>
+     <div className="absolute bottom-5 left-5 h-3 w-16 -skew-x-[28deg] rounded-full bg-gradient-to-r from-lime-200 via-lime-400 to-emerald-800 shadow-lg"/>
+     <div className="absolute bottom-7 left-9 h-5 w-10 -skew-x-12 rounded-lg border border-lime-100/40 bg-gradient-to-br from-lime-200 via-emerald-500 to-emerald-950 shadow-xl"/>
+     <div className="absolute bottom-11 left-10 h-4 w-4 rounded-full border border-slate-300 bg-gradient-to-br from-slate-100 to-slate-600 shadow-lg"/>
+     <div className="absolute bottom-10 left-8 h-2 w-9 -rotate-6 rounded-full bg-slate-800"/>
+     <div className="absolute bottom-12 left-11 h-2 w-5 rounded-t-full bg-gradient-to-r from-slate-300 to-slate-600"/>
+    </div>
+   </div>
    <div className="absolute bottom-2 left-2 max-w-[85%] truncate rounded bg-black/65 px-2 py-1 text-[9px] text-white">ROTA DO JOGO • {delivery.dropoff}</div>
   </div>
   {!arrived?<p className="mt-3 text-xs text-slate-300">A câmera acompanha a moto em uma rota urbana 3D estilizada até o endereço do cliente. A chegada inicia a conversa.</p>:<div className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3">
