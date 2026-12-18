@@ -265,7 +265,6 @@ function DeliveryRouteScene({delivery,onComplete,busy}:{delivery:any;onComplete:
    <div className="absolute right-3 bottom-3 rounded-lg border border-lime-200/30 bg-lime-300 px-2 py-1 text-[9px] font-black text-slate-950 shadow-xl">CASA DO CLIENTE</div>
    <div className="absolute bottom-2 left-2 rounded bg-black/65 px-2 py-1 text-[9px] text-white">CENA 3D • ROTA SIMULADA</div>
   </div>
-iv>
   {!arrived?<p className="mt-3 text-xs text-slate-300">A câmera acompanha a moto em uma rota urbana 3D estilizada até o endereço do cliente. A chegada inicia a conversa.</p>:<div className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3">
    <div className="flex items-center gap-3"><RiderAvatar/><div><b className="text-sm text-amber-200">Conversa com o cliente</b><p className="mt-1 text-xs text-slate-300">{customerMood==="apressado"?"Cliente (apressado): “Oi! Estou esperando há um tempinho. Vamos confirmar o recebimento?”":customerMood==="mal_humorado"?"Cliente (mal-humorado): “Finalmente chegou. Vamos conferir esse pedido e confirmar logo.”":"Cliente (cordial): “Olá! Que bom que chegou. Vamos confirmar o recebimento?”"}</p></div></div>
    <div className="mt-3 rounded-lg border border-white/10 bg-[#0a1320] p-3"><p className="text-xs font-bold text-lime-200">CLIENTE</p><p className="mt-1 text-sm text-slate-200">“Por favor, digite o código que informei para confirmar a entrega.”</p></div>
