@@ -239,7 +239,34 @@ function ThreeDeliveryWorld({onArrive}:{onArrive:()=>void}){
  },[]);
  return <div ref={mountRef} className="absolute inset-0 h-full w-full"/>;
 }
-function RiderAvatar(){return <div className="rider-avatar relative mx-auto h-28 w-24" aria-label="Personagem 3D do entregador"><div className="absolute bottom-1 left-2 h-7 w-20 rounded-full bg-black/40 blur-md"/><div className="absolute bottom-3 left-7 h-12 w-10 rounded-xl bg-gradient-to-br from-lime-200 to-emerald-700 shadow-xl"/><div className="absolute bottom-3 left-2 h-8 w-5 rotate-12 rounded-lg bg-slate-800"/><div className="absolute bottom-3 right-2 h-8 w-5 -rotate-12 rounded-lg bg-slate-800"/><div className="absolute left-7 top-2 h-9 w-10 rounded-[45%] border-2 border-slate-300 bg-gradient-to-br from-slate-100 via-slate-400 to-slate-700 shadow-lg"/><div className="absolute left-8 top-7 h-3 w-8 rounded-b-xl bg-cyan-200/80"/><div className="absolute left-4 top-12 h-8 w-16 -skew-y-6 rounded-xl border border-lime-100/30 bg-gradient-to-br from-lime-300 via-emerald-600 to-emerald-950 shadow-xl"/><div className="absolute left-0 top-14 h-4 w-8 rotate-12 rounded-full bg-slate-300"/><div className="absolute right-0 top-14 h-4 w-8 -rotate-12 rounded-full bg-slate-300"/><div className="absolute left-5 top-1 h-4 w-14 rounded-t-full bg-gradient-to-r from-slate-500 to-slate-100"/></div>}
+function RiderAvatar(){
+ const mountRef=useRef<HTMLDivElement|null>(null);
+ useEffect(()=>{
+  const mount=mountRef.current;if(!mount)return;
+  let raf=0,disposed=false;
+  const scene=new THREE.Scene();scene.background=null;
+  const camera=new THREE.PerspectiveCamera(34,96/112,.1,30);camera.position.set(0,1.65,5.4);camera.lookAt(0,1.05,0);
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(96,112);renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xe6f4ff,0x172b22,2.1));const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(-3,5,5);scene.add(key);
+  const rider=new THREE.Group();scene.add(rider);
+  const jacket=new THREE.MeshStandardMaterial({color:"#19835e",roughness:.55}),pants=new THREE.MeshStandardMaterial({color:"#202c38",roughness:.8}),helmetMat=new THREE.MeshStandardMaterial({color:"#dce8ec",metalness:.35,roughness:.22}),visorMat=new THREE.MeshStandardMaterial({color:"#0d2937",metalness:.4,roughness:.18}),lime=new THREE.MeshStandardMaterial({color:"#a3e635",metalness:.2,roughness:.4}),skin=new THREE.MeshStandardMaterial({color:"#b97850"}),boots=new THREE.MeshStandardMaterial({color:"#101820"});
+  const add=(geometry:THREE.BufferGeometry,material:THREE.Material,pos:[number,number,number],scale?:[number,number,number])=>{const mesh=new THREE.Mesh(geometry,material);mesh.position.set(...pos);if(scale)mesh.scale.set(...scale);mesh.castShadow=true;rider.add(mesh);return mesh;};
+  add(new THREE.CapsuleGeometry(.24,.58,5,10),jacket,[0,1.12,0]);
+  add(new THREE.CapsuleGeometry(.105,.55,4,8),pants,[-.14,.48,0],[1,1,.9]);add(new THREE.CapsuleGeometry(.105,.55,4,8),pants,[.14,.48,0],[1,1,.9]);
+  add(new THREE.BoxGeometry(.22,.12,.3),boots,[-.14,.12,.12]);add(new THREE.BoxGeometry(.22,.12,.3),boots,[.14,.12,.12]);
+  const leftArm=add(new THREE.CapsuleGeometry(.085,.48,4,8),jacket,[-.32,1.2,0]);leftArm.rotation.z=-.3;
+  const rightArm=add(new THREE.CapsuleGeometry(.085,.48,4,8),jacket,[.32,1.2,0]);rightArm.rotation.z=.3;
+  add(new THREE.SphereGeometry(.09,12,10),skin,[-.36,.92,.02]);add(new THREE.SphereGeometry(.09,12,10),skin,[.36,.92,.02]);
+  add(new THREE.SphereGeometry(.22,18,14),skin,[0,1.68,0]);
+  add(new THREE.SphereGeometry(.27,20,16),helmetMat,[0,1.82,-.015],[1,1,.98]);
+  add(new THREE.SphereGeometry(.18,16,12),visorMat,[0,1.78,.19],[1,.48,.3]);
+  add(new THREE.BoxGeometry(.48,.55,.12),lime,[0,1.14,-.24]);
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:"#000000",transparent:true,opacity:.18}));ground.rotation.x=-Math.PI/2;ground.position.y=.02;scene.add(ground);
+  const animate=(time:number)=>{if(disposed)return;rider.position.y=Math.sin(time/650)*.025;rider.rotation.y=Math.sin(time/1500)*.12;renderer.render(scene,camera);raf=requestAnimationFrame(animate);};raf=requestAnimationFrame(animate);
+  return()=>{disposed=true;cancelAnimationFrame(raf);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};
+ },[]);
+ return <div ref={mountRef} className="rider-avatar relative mx-auto h-28 w-24" aria-label="Personagem 3D do entregador"/>;
+}
 function DeliveryRouteScene({delivery,onComplete,busy}:{delivery:any;onComplete:()=>void;busy:boolean}){
  const [arrived,setArrived]=useState(false);
  const [enteredCode,setEnteredCode]=useState("");
