@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14283a"/><stop offset="1" stop-color="#060d17"/></linearGradient><linearGradient id="bike" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f99d"/><stop offset=".55" stop-color="#84cc16"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs>
+<rect width="512" height="512" rx="104" fill="url(#bg)"/><path d="M62 360h388" stroke="#ffffff" stroke-opacity=".1" stroke-width="3"/>
+<g fill="none" stroke="url(#bike)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><circle cx="142" cy="326" r="53"/><circle cx="369" cy="326" r="53"/><path d="M142 326l64-105 64 105H142l-34-92h70m34-13h58l45 105m-83-105-22-45h-43m76 58 40-13 42 105"/><path d="M204 221h63"/></g>
+<path d="M214 116c0-34 26-61 59-61s59 27 59 61v23h-118z" fill="#e2e8f0"/><path d="M218 128h111l-9 37H226z" fill="#38bdf8" stroke="#bae6fd" stroke-width="5"/><path d="M232 164l-14 57h102l-20-57z" fill="#84cc16"/><path d="M236 190l-46 45m117-45 46 45" stroke="#cbd5e1" stroke-width="15" stroke-linecap="round"/>
+<text x="256" y="430" fill="#f8fafc" font-family="Arial,sans-serif" font-size="33" font-weight="900" text-anchor="middle" letter-spacing="2">DRIVE ENTREGAS</text><text x="256" y="470" fill="#facc15" font-family="Arial,sans-serif" font-size="30" font-weight="900" text-anchor="middle" letter-spacing="8">BR</text>
+<path d="M185 453h-38m218 0h-38" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>
+</svg>
