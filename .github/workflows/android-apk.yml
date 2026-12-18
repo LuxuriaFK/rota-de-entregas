@@ -57,7 +57,7 @@ jobs:
 
       - name: Generate DRIVE ENTREGAS BR launcher icon
         run: |
-          python3 -m pip install --quiet pillow
+          python3 -m pip install --quiet pillow cairosvg
           python3 scripts/generate-android-branding.py
 
       - name: Assemble installable APK
