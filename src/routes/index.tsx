@@ -93,7 +93,7 @@ function HomePage(){
    const {error:e}=await supabase.auth.signInWithOAuth({
     provider:"google",
     options:{
-     redirectTo:"https://rotadeentregas-neon.vercel.app/",
+     redirectTo:window.location.origin,
      queryParams:{prompt:"select_account"},
     },
    });
