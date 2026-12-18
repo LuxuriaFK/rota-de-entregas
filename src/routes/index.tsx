@@ -68,6 +68,22 @@ function HomePage(){
    }
   }catch(e){setError(e instanceof Error?e.message:"Nao foi possivel concluir.");}finally{setBusy(false);}
  }
+ async function signInWithGoogle(){
+  setBusy(true);setError("");setMessage("");
+  try{
+   const {error:e}=await supabase.auth.signInWithOAuth({
+    provider:"google",
+    options:{
+     redirectTo:window.location.origin,
+     queryParams:{prompt:"select_account"},
+    },
+   });
+   if(e)throw e;
+  }catch(e){
+   setError(e instanceof Error?e.message:"Nao foi possivel entrar com Google.");
+   setBusy(false);
+  }
+ }
  async function refresh(){
   if(!session?.user?.id)return;const uid=session.user.id;
   const [w,b,d,l]=await Promise.all([
@@ -95,7 +111,7 @@ function HomePage(){
   {mode==="register"&&<><label className="block text-sm text-slate-300">Nome completo<div className="mt-2 flex items-center gap-3 rounded-xl border border-white/10 bg-[#0a1320] px-4"><UserRound size={18}/><input required value={name} onChange={e=>setName(e.target.value)} className="w-full bg-transparent py-3 outline-none" placeholder="Seu nome"/></div></label><label className="block text-sm text-slate-300">Idade<input required type="number" min="16" max="100" value={age} onChange={e=>setAge(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0a1320] px-4 py-3 outline-none"/></label></>}
   <label className="block text-sm text-slate-300">E-mail<div className="mt-2 flex items-center gap-3 rounded-xl border border-white/10 bg-[#0a1320] px-4"><Mail size={18}/><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} className="w-full bg-transparent py-3 outline-none" placeholder="voce@email.com"/></div></label>
   <label className="block text-sm text-slate-300">Senha<div className="mt-2 flex items-center gap-3 rounded-xl border border-white/10 bg-[#0a1320] px-4"><LockKeyhole size={18}/><input required type={visible?"text":"password"} minLength={8} value={password} onChange={e=>setPassword(e.target.value)} className="w-full bg-transparent py-3 outline-none" placeholder="Minimo 8 caracteres"/><button type="button" onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label>
-  {mode==="login"&&<div className="text-right"><Link to="/forgot-password" className="text-sm text-lime-300">Esqueci minha senha</Link></div>}{error&&<p role="alert" className="rounded-xl bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}{message&&<p role="status" className="rounded-xl bg-lime-300/10 p-3 text-sm text-lime-200">{message}</p>}<button disabled={busy} className="w-full rounded-xl bg-lime-300 py-4 font-black text-slate-950 disabled:opacity-50">{busy?"AGUARDE...":mode==="login"?"ENTRAR NO JOGO":"CRIAR CONTA"}</button></form><p className="mt-7 text-center text-sm text-slate-400">{mode==="login"?"Ainda nao tem conta?":"Ja possui cadastro?"} <button onClick={()=>{setMode(mode==="login"?"register":"login");setError("");setMessage("");}} className="font-bold text-lime-300">{mode==="login"?"Cadastre-se":"Fazer login"}</button></p><p className="mt-8 text-center text-xs text-slate-600">Jogo de simulacao. Documentos e valores sao ficticios.</p></section></div></main>;
+  {mode==="login"&&<div className="text-right"><Link to="/forgot-password" className="text-sm text-lime-300">Esqueci minha senha</Link></div>}{error&&<p role="alert" className="rounded-xl bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}{message&&<p role="status" className="rounded-xl bg-lime-300/10 p-3 text-sm text-lime-200">{message}</p>}<button disabled={busy} className="w-full rounded-xl bg-lime-300 py-4 font-black text-slate-950 disabled:opacity-50">{busy?"AGUARDE...":mode==="login"?"ENTRAR NO JOGO":"CRIAR CONTA"}</button></form><div className="my-5 flex items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-white/10"/><span>OU CONTINUE COM</span><span className="h-px flex-1 bg-white/10"/></div><button type="button" disabled={busy} onClick={signInWithGoogle} className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white py-3.5 font-semibold text-slate-900 transition hover:bg-slate-100 disabled:opacity-50"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 text-sm font-black text-[#4285F4]">G</span>{busy?"CONECTANDO...":"Continuar com Google"}</button><p className="mt-7 text-center text-sm text-slate-400">{mode==="login"?"Ainda nao tem conta?":"Ja possui cadastro?"} <button onClick={()=>{setMode(mode==="login"?"register":"login");setError("");setMessage("");}} className="font-bold text-lime-300">{mode==="login"?"Cadastre-se":"Fazer login"}</button></p><p className="mt-8 text-center text-xs text-slate-600">Jogo de simulacao. Documentos e valores sao ficticios.</p></section></div></main>;
 
  const completed=deliveries.filter(d=>d.status==="completed");
  const earnings=ledger.filter(x=>x.kind==="earning").reduce((sum,x)=>sum+Number(x.amount||0),0);
