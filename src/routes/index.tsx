@@ -16,7 +16,7 @@ const menuCategories=[
  {id:"operations",label:"Operação",icon:Package,items:[["deliveries","Entregas e histórico"],["map","Mapa e navegação"]]},
  {id:"vehicles",label:"Veículos",icon:Bike,items:[["garage","Minha garagem"],["shop","Concessionária"]]},
  {id:"finance",label:"Financeiro",icon:Wallet,items:[["wallet","Carteira e extrato"],["payouts","Repasses dos aplicativos"]]},
- {id:"documents",label:"Documentos",icon:FileText,items:[["documents","CNH, IPVA, multas e emplacamento"]]},
+ {id:"documents",label:"Documentos",icon:FileText,items:[["profile","CNH digital e identidade"],["documents","IPVA, multas e emplacamento"]]},
  {id:"protection",label:"Proteção",icon:ShieldCheck,items:[["insurance","Seguro e rastreador"],["incidents","Acidentes, roubos e abordagens"]]},
  {id:"account",label:"Conta",icon:User,items:[["profile","Meu perfil"]]},
 ] as const;
