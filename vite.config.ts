@@ -11,8 +11,9 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
+    // Generate a local SPA shell for the Android WebView; no hosted URL is loaded by the APK.
+    spa: { enabled: true, prerender: { outputPath: "/index.html" } },
+    // Keep the Vercel server entry for the hosted web deployment.
     server: { entry: "server" },
   },
 });
