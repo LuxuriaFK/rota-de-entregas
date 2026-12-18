@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import * as THREE from "three";
 import { Bike, Eye, EyeOff, LockKeyhole, Mail, UserRound, Home, Package, MapPin, Wallet, User, LogOut, Navigation, CheckCircle2, Clock3, Fuel, Wrench, FileText, ShieldCheck, AlertTriangle, Store, Landmark, Code2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -202,56 +203,76 @@ function HomePage(){
 }
 
 
-function RiderAvatar(){return <div className="rider-avatar relative mx-auto h-28 w-24" aria-label="Personagem 3D do entregador"><div className="absolute bottom-1 left-2 h-7 w-20 rounded-full bg-black/40 blur-md"/><div className="absolute bottom-3 left-7 h-12 w-10 rounded-xl bg-gradient-to-br from-lime-200 to-emerald-700 shadow-xl"/><div className="absolute bottom-3 left-2 h-8 w-5 rotate-12 rounded-lg bg-slate-800"/><div className="absolute bottom-3 right-2 h-8 w-5 -rotate-12 rounded-lg bg-slate-800"/><div className="absolute left-7 top-2 h-9 w-10 rounded-[45%] border-2 border-slate-300 bg-gradient-to-br from-slate-100 via-slate-400 to-slate-700 shadow-lg"/><div className="absolute left-8 top-7 h-3 w-8 rounded-b-xl bg-cyan-200/80"/><div className="absolute left-4 top-12 h-8 w-16 -skew-y-6 rounded-xl border border-lime-100/30 bg-gradient-to-br from-lime-300 via-emerald-600 to-emerald-950 shadow-xl"/><div className="absolute left-0 top-14 h-4 w-8 rotate-12 rounded-full bg-slate-300"/><div className="absolute right-0 top-14 h-4 w-8 -rotate-12 rounded-full bg-slate-300"/><div className="absolute left-5 top-1 h-4 w-14 rounded-t-full bg-gradient-to-r from-slate-500 to-slate-100"/></div>}
-function createDeliveryCode(id:string){
- let hash=0;
- for(let i=0;i<id.length;i++)hash=(hash*31+id.charCodeAt(i))%9000;
- return String(1000+hash).padStart(4,"0");
+function ThreeDeliveryWorld({onArrive}:{onArrive:()=>void}){
+ const mountRef=useRef<HTMLDivElement|null>(null);
+ useEffect(()=>{
+  const mount=mountRef.current;if(!mount)return;
+  let frame=0,disposed=false,arrivedSent=false;
+  const scene=new THREE.Scene();scene.background=new THREE.Color("#142d3c");scene.fog=new THREE.Fog("#142d3c",18,42);
+  const camera=new THREE.PerspectiveCamera(48,mount.clientWidth/Math.max(mount.clientHeight,1),.1,100);
+  camera.position.set(0,14,20);camera.lookAt(0,0,0);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.setSize(mount.clientWidth,mount.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xd8efff,0x24352c,2));
+  const sun=new THREE.DirectionalLight(0xffedc8,2.2);sun.position.set(-7,14,9);sun.castShadow=true;scene.add(sun);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({color:"#253a3d",roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-6,.04,8),new THREE.Vector3(-4,.04,5),new THREE.Vector3(-1,.04,2),new THREE.Vector3(2,.04,-2),new THREE.Vector3(4,.04,-6),new THREE.Vector3(3,.04,-9)]);
+  const road=new THREE.Mesh(new THREE.TubeGeometry(curve,100,2.15,10,false),new THREE.MeshStandardMaterial({color:"#343f48",roughness:.95}));road.receiveShadow=true;scene.add(road);
+  const lineMat=new THREE.MeshStandardMaterial({color:"#d8d5b6",emissive:"#514d30",emissiveIntensity:.3});
+  for(let n=1;n<24;n++){const p=curve.getPointAt(n/24);const dash=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,.55),lineMat);dash.position.copy(p);dash.y=.08;const tangent=curve.getTangentAt(n/24);dash.rotation.y=Math.atan2(tangent.x,tangent.z);scene.add(dash);}
+  const buildingMat=[new THREE.MeshStandardMaterial({color:"#566a76"}),new THREE.MeshStandardMaterial({color:"#7a7165"}),new THREE.MeshStandardMaterial({color:"#435b68"})];
+  for(let n=0;n<11;n++){const z=8-n*1.7;for(const side of [-1,1]){const w=1.6+(n%3)*.35,h=2.5+(n%4)*.6;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,1.5),buildingMat[(n+(side>0?1:0))%3]);b.position.set(side*(4.2+(n%2)*.7),h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);const windowMat=new THREE.MeshStandardMaterial({color:"#f1d99c",emissive:"#c48d45",emissiveIntensity:.3});for(let k=0;k<2;k++){const win=new THREE.Mesh(new THREE.BoxGeometry(.36,.42,.035),windowMat);win.position.set(b.position.x+side*.2,h*.62,z+.77);scene.add(win);}}}
+  const home=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.7,2.1),new THREE.MeshStandardMaterial({color:"#e2d7c2"}));base.position.y=.85;base.castShadow=true;home.add(base);const roof=new THREE.Mesh(new THREE.ConeGeometry(1.95,.9,4),new THREE.MeshStandardMaterial({color:"#8a5141"}));roof.position.y=2.05;roof.rotation.y=Math.PI/4;roof.castShadow=true;home.add(roof);home.position.set(5.6,0,-8.4);scene.add(home);
+  const bike=new THREE.Group();const tireMat=new THREE.MeshStandardMaterial({color:"#10151b",roughness:.9});const rimMat=new THREE.MeshStandardMaterial({color:"#b7c1c8",metalness:.65,roughness:.35});
+  for(const z of [-.8,.8]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(.38,.11,10,24),tireMat);wheel.rotation.y=Math.PI/2;wheel.position.set(0,.42,z);wheel.castShadow=true;bike.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.16,16),rimMat);hub.rotation.z=Math.PI/2;hub.position.set(0,.42,z);bike.add(hub);}
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,1.25),new THREE.MeshStandardMaterial({color:"#9bdc38",metalness:.35,roughness:.4}));frame.position.y=.82;frame.castShadow=true;bike.add(frame);
+  const tank=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),new THREE.MeshStandardMaterial({color:"#9bdc38",metalness:.35,roughness:.35}));tank.scale.set(.8,.65,1);tank.position.set(0,1.02,-.12);bike.add(tank);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.48,.14,.62),new THREE.MeshStandardMaterial({color:"#161c22"}));seat.position.set(0,1.15,.55);bike.add(seat);
+  const riderBody=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.52,4,8),new THREE.MeshStandardMaterial({color:"#1c7c59"}));riderBody.position.set(0,1.55,.15);riderBody.rotation.x=-.25;bike.add(riderBody);
+  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),new THREE.MeshStandardMaterial({color:"#d9e4e8",metalness:.3,roughness:.25}));helmet.position.set(0,2.02,-.12);bike.add(helmet);
+  bike.traverse(o=>{if(o instanceof THREE.Mesh)o.castShadow=true;});scene.add(bike);
+  const start=performance.now(),duration=8200;
+  const resize=()=>{if(!mount||disposed)return;camera.aspect=mount.clientWidth/Math.max(mount.clientHeight,1);camera.updateProjectionMatrix();renderer.setSize(mount.clientWidth,mount.clientHeight);};
+  const observer=new ResizeObserver(resize);observer.observe(mount);
+  const animate=(now:number)=>{if(disposed)return;const t=Math.min((now-start)/duration,1);const p=curve.getPointAt(t);bike.position.copy(p);const tangent=curve.getTangentAt(t);bike.rotation.y=Math.atan2(tangent.x,tangent.z);bike.position.y=.08+Math.sin(now/110)*.018;renderer.render(scene,camera);if(t>=1&&!arrivedSent){arrivedSent=true;onArrive();}frame=requestAnimationFrame(animate);};
+  frame=requestAnimationFrame(animate);
+  return()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};
+ },[]);
+ return <div ref={mountRef} className="absolute inset-0 h-full w-full"/>;
 }
+function RiderAvatar(){return <div className="rider-avatar relative mx-auto h-28 w-24" aria-label="Personagem 3D do entregador"><div className="absolute bottom-1 left-2 h-7 w-20 rounded-full bg-black/40 blur-md"/><div className="absolute bottom-3 left-7 h-12 w-10 rounded-xl bg-gradient-to-br from-lime-200 to-emerald-700 shadow-xl"/><div className="absolute bottom-3 left-2 h-8 w-5 rotate-12 rounded-lg bg-slate-800"/><div className="absolute bottom-3 right-2 h-8 w-5 -rotate-12 rounded-lg bg-slate-800"/><div className="absolute left-7 top-2 h-9 w-10 rounded-[45%] border-2 border-slate-300 bg-gradient-to-br from-slate-100 via-slate-400 to-slate-700 shadow-lg"/><div className="absolute left-8 top-7 h-3 w-8 rounded-b-xl bg-cyan-200/80"/><div className="absolute left-4 top-12 h-8 w-16 -skew-y-6 rounded-xl border border-lime-100/30 bg-gradient-to-br from-lime-300 via-emerald-600 to-emerald-950 shadow-xl"/><div className="absolute left-0 top-14 h-4 w-8 rotate-12 rounded-full bg-slate-300"/><div className="absolute right-0 top-14 h-4 w-8 -rotate-12 rounded-full bg-slate-300"/><div className="absolute left-5 top-1 h-4 w-14 rounded-t-full bg-gradient-to-r from-slate-500 to-slate-100"/></div>}
 function DeliveryRouteScene({delivery,onComplete,busy}:{delivery:any;onComplete:()=>void;busy:boolean}){
  const [arrived,setArrived]=useState(false);
  const [enteredCode,setEnteredCode]=useState("");
- const [codeState,setCodeState]=useState<"idle"|"wrong"|"correct">("idle");
- const expectedCode=createDeliveryCode(String(delivery.id));
- const moodIndex=String(delivery.id).split("").reduce((sum,char)=>sum+char.charCodeAt(0),0)%3;
- const customerMood=["cordial","apressado","mal_humorado"][moodIndex];
- useEffect(()=>{
-  setArrived(false);setEnteredCode("");setCodeState("idle");
-  const timer=window.setTimeout(()=>setArrived(true),8200);
-  return()=>window.clearTimeout(timer);
- },[delivery.id]);
- function validateCode(){
-  if(enteredCode.trim()===expectedCode){setCodeState("correct");return;}
-  setCodeState("wrong");
+ const [codeState,setCodeState]=useState<"idle"|"checking"|"wrong"|"correct">("idle");
+ const [expectedCode,setExpectedCode]=useState("");
+ const [validationMessage,setValidationMessage]=useState("");
+ const customerMood=delivery.customer_mood||"cordial";
+ useEffect(()=>{setArrived(false);setEnteredCode("");setCodeState("idle");setExpectedCode("");setValidationMessage("");},[delivery.id]);
+ async function validateCode(){
+  if(enteredCode.length!==4||codeState==="checking")return;
+  setCodeState("checking");setValidationMessage("");
+  const {data,error}=await supabase.rpc("drive_validate_delivery_code",{p_delivery:delivery.id,p_code:enteredCode});
+  if(error){setCodeState("idle");setValidationMessage(error.message);return;}
+  const result=data as {valid?:boolean;correct_code?:string;message?:string;customer_message?:string};
+  if(result?.valid){setCodeState("correct");setValidationMessage(result.message||"Código confirmado.");}
+  else{setExpectedCode(result?.correct_code||"");setCodeState("wrong");setValidationMessage(result?.customer_message||"O código não confere. O cliente vai conferir novamente.");}
  }
  return <div className="mt-4 overflow-hidden rounded-xl border border-lime-300/20 bg-[#07111c] p-3">
   <div className="mb-3 flex items-center justify-between text-xs"><b className="text-lime-300">{arrived?"CLIENTE LOCALIZADO":"EM ROTA PARA O CLIENTE"}</b><span className="text-slate-500">{arrived?"Chegada ao endereço":"Deslocamento em andamento"}</span></div>
-  <div className="route3d-scene relative h-56 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-[#172c3c] via-[#253c43] to-[#0c1a22]" style={{perspective:"900px"}}>
-   <div className="absolute inset-0 opacity-40" style={{backgroundImage:"linear-gradient(0deg,transparent 48%,rgba(190,220,210,.35) 49%,transparent 50%),linear-gradient(90deg,transparent 48%,rgba(190,220,210,.25) 49%,transparent 50%)",backgroundSize:"54px 54px"}}/>
-   <div className="absolute left-[4%] top-[12%] h-16 w-16 -skew-y-6 rounded-sm border border-white/10 bg-gradient-to-br from-slate-500 to-slate-800 shadow-2xl"/><div className="absolute left-[24%] top-[5%] h-20 w-12 skew-y-6 rounded-sm border border-white/10 bg-gradient-to-br from-slate-400 to-slate-700 shadow-2xl"/><div className="absolute right-[8%] top-[9%] h-20 w-20 -skew-y-6 rounded-sm border border-white/10 bg-gradient-to-br from-slate-500 to-slate-900 shadow-2xl"/>
-   <div className="absolute -bottom-20 left-[-12%] h-[85%] w-[125%] rotate-[-7deg] rounded-[45%] border-t-8 border-slate-500/70 bg-gradient-to-b from-[#35484b] to-[#101a22] shadow-[0_-12px_35px_rgba(0,0,0,.4)]" style={{transform:"rotateX(58deg) rotateZ(-7deg)",transformOrigin:"center top"}}/>
-   <div className="absolute left-[13%] top-[27%] rounded-lg border border-white/10 bg-slate-950/85 px-2 py-1 text-[9px] text-slate-200 shadow-lg">COLETA CONCLUÍDA ✓</div>
-   <div className="absolute right-[5%] bottom-[14%] rounded-lg border border-lime-200/30 bg-lime-300 px-2 py-1 text-[9px] font-black text-slate-950 shadow-xl">CASA DO CLIENTE</div>
-   <div className="absolute left-[15%] top-[56%] h-1 w-[70%] rotate-[-15deg] rounded-full bg-lime-300 shadow-[0_0_12px_rgba(190,242,100,.8)]"/>
-   <div className={"absolute left-[8%] top-[42%] route3d-motorcycle drop-shadow-[0_12px_9px_rgba(0,0,0,.8)] "+(arrived?"is-arrived":"")}>
-    <div className="relative h-16 w-28" style={{transform:"perspective(300px) rotateY(-18deg) rotateX(8deg)"}}>
-     <div className="absolute bottom-1 left-2 h-7 w-7 rounded-full border-[5px] border-slate-200 bg-slate-950 shadow-lg"/><div className="absolute bottom-1 right-2 h-7 w-7 rounded-full border-[5px] border-slate-200 bg-slate-950 shadow-lg"/>
-     <div className="absolute bottom-5 left-5 h-3 w-16 -skew-x-[28deg] rounded-full bg-gradient-to-r from-lime-200 via-lime-400 to-emerald-800 shadow-lg"/>
-     <div className="absolute bottom-7 left-9 h-5 w-10 -skew-x-12 rounded-lg border border-lime-100/40 bg-gradient-to-br from-lime-200 via-emerald-500 to-emerald-950 shadow-xl"/>
-     <div className="absolute bottom-11 left-10 h-4 w-4 rounded-full border border-slate-300 bg-gradient-to-br from-slate-100 to-slate-600 shadow-lg"/>
-     <div className="absolute bottom-10 left-8 h-2 w-9 -rotate-6 rounded-full bg-slate-800"/>
-     <div className="absolute bottom-12 left-11 h-2 w-5 rounded-t-full bg-gradient-to-r from-slate-300 to-slate-600"/>
-    </div>
-   </div>
-   <div className="absolute bottom-2 left-2 max-w-[85%] truncate rounded bg-black/65 px-2 py-1 text-[9px] text-white">ROTA DO JOGO • {delivery.dropoff}</div>
+  <div className="route3d-scene relative h-64 overflow-hidden rounded-xl border border-white/10 bg-[#142d3c]" style={{perspective:"900px"}}>
+   <ThreeDeliveryWorld onArrive={()=>setArrived(true)}/>
+   <div className="absolute left-3 top-3 rounded-lg border border-white/10 bg-slate-950/85 px-2 py-1 text-[9px] text-slate-200 shadow-lg">COLETA CONCLUÍDA ✓</div>
+   <div className="absolute right-3 bottom-3 rounded-lg border border-lime-200/30 bg-lime-300 px-2 py-1 text-[9px] font-black text-slate-950 shadow-xl">CASA DO CLIENTE</div>
+   <div className="absolute bottom-2 left-2 rounded bg-black/65 px-2 py-1 text-[9px] text-white">CENA 3D • ROTA SIMULADA</div>
   </div>
+iv>
   {!arrived?<p className="mt-3 text-xs text-slate-300">A câmera acompanha a moto em uma rota urbana 3D estilizada até o endereço do cliente. A chegada inicia a conversa.</p>:<div className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3">
    <div className="flex items-center gap-3"><RiderAvatar/><div><b className="text-sm text-amber-200">Conversa com o cliente</b><p className="mt-1 text-xs text-slate-300">{customerMood==="apressado"?"Cliente (apressado): “Oi! Estou esperando há um tempinho. Vamos confirmar o recebimento?”":customerMood==="mal_humorado"?"Cliente (mal-humorado): “Finalmente chegou. Vamos conferir esse pedido e confirmar logo.”":"Cliente (cordial): “Olá! Que bom que chegou. Vamos confirmar o recebimento?”"}</p></div></div>
    <div className="mt-3 rounded-lg border border-white/10 bg-[#0a1320] p-3"><p className="text-xs font-bold text-lime-200">CLIENTE</p><p className="mt-1 text-sm text-slate-200">“Por favor, digite o código que informei para confirmar a entrega.”</p></div>
    <label className="mt-3 block text-xs text-slate-400">Código informado pelo cliente<input inputMode="numeric" maxLength={4} value={enteredCode} onChange={e=>{setEnteredCode(e.target.value.replace(/\D/g,"").slice(0,4));setCodeState("idle");}} placeholder="Digite os 4 números" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0a1320] px-3 py-3 text-lg tracking-[.35em] text-white outline-none focus:border-lime-300"/></label>
-   {codeState==="wrong"&&<div className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200"><b>Entregador:</b> “Esse código não confere.”<p className="mt-1"><b>Cliente:</b> “Desculpa! Conferi aqui. O código correto é <strong className="tracking-widest text-white">{expectedCode}</strong>. Tente novamente.”</p></div>}
-   {codeState==="correct"&&<div className="mt-3 rounded-lg border border-lime-300/30 bg-lime-300/10 p-3 text-sm text-lime-200"><b>Entregador:</b> “Código confirmado. Obrigado!”<p className="mt-1"><b>Cliente:</b> “Tudo certo, recebimento confirmado!”</p></div>}
-   {codeState!=="correct"?<button disabled={enteredCode.length!==4} onClick={validateCode} className="mt-3 w-full rounded-lg border border-lime-300/40 px-4 py-3 text-sm font-bold text-lime-200 disabled:opacity-40">VALIDAR CÓDIGO</button>:<button disabled={busy} onClick={onComplete} className="mt-3 w-full rounded-lg bg-lime-300 px-4 py-3 text-sm font-black text-slate-950 disabled:opacity-40">{busy?"SALVANDO ENTREGA...":"CONFIRMAR E FINALIZAR ENTREGA"}</button>}
+   {codeState==="wrong"&&<div className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200"><b>Entregador:</b> “Esse código não confere.”<p className="mt-1"><b>Cliente:</b> “{validationMessage||"Desculpa! Vou conferir novamente."}”</p></div>}
+   {codeState==="correct"&&<div className="mt-3 rounded-lg border border-lime-300/30 bg-lime-300/10 p-3 text-sm text-lime-200"><b>Entregador:</b> “{validationMessage||"Código confirmado. Obrigado!"}”<p className="mt-1"><b>Cliente:</b> “Tudo certo, recebimento confirmado!”</p></div>}
+   {codeState!=="correct"?<button disabled={enteredCode.length!==4||codeState==="checking"} onClick={validateCode} className="mt-3 w-full rounded-lg border border-lime-300/40 px-4 py-3 text-sm font-bold text-lime-200 disabled:opacity-40">{codeState==="checking"?"VALIDANDO...":"VALIDAR CÓDIGO"}</button>:<button disabled={busy} onClick={onComplete} className="mt-3 w-full rounded-lg bg-lime-300 px-4 py-3 text-sm font-black text-slate-950 disabled:opacity-40">{busy?"SALVANDO ENTREGA...":"CONFIRMAR E FINALIZAR ENTREGA"}</button>}
   </div>}
  </div>;
 }
